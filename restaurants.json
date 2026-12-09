@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Cinder & Coast",
+    "neighborhood": "Arts District, Los Angeles",
+    "cuisine": "American steakhouse",
+    "rating": 4.7,
+    "price_range": "$$$$",
+    "signature_dish": "Oak-grilled ribeye with herb butter",
+    "vibes": [
+      "moody",
+      "industrial"
+    ],
+    "description": "A fictional candlelit steakhouse with charcoal tones, warm timber and a relaxed evening atmosphere."
+  },
+  {
+    "name": "Paper Lantern Table",
+    "neighborhood": "Little Tokyo, Los Angeles",
+    "cuisine": "Japanese",
+    "rating": 4.8,
+    "price_range": "$$$",
+    "signature_dish": "Miso-glazed eggplant with sesame rice",
+    "vibes": [
+      "zen",
+      "quiet",
+      "vegetarian"
+    ],
+    "description": "A fictional intimate dining room with rice-paper lanterns and understated presentation."
+  },
+  {
+    "name": "Juniper Courtyard",
+    "neighborhood": "Pasadena",
+    "cuisine": "Italian",
+    "rating": 4.6,
+    "price_range": "$$",
+    "signature_dish": "Handmade lemon ricotta ravioli",
+    "vibes": [
+      "romantic",
+      "cozy",
+      "vegetarian"
+    ],
+    "description": "A fictional garden-inspired trattoria with a sheltered courtyard and soft evening lighting."
+  },
+  {
+    "name": "Marigold Masa",
+    "neighborhood": "Oakland",
+    "cuisine": "Mexican",
+    "rating": 4.5,
+    "price_range": "$",
+    "signature_dish": "Roasted squash and black bean tacos",
+    "vibes": [
+      "casual",
+      "vegetarian",
+      "family"
+    ],
+    "description": "A fictional counter-service kitchen serving colorful plant-forward plates."
+  },
+  {
+    "name": "Tideglass Kitchen",
+    "neighborhood": "San Diego",
+    "cuisine": "Seafood",
+    "rating": 4.6,
+    "price_range": "$$$",
+    "signature_dish": "Citrus grilled sea bass",
+    "vibes": [
+      "sunny",
+      "casual"
+    ],
+    "description": "A fictional light-filled dining room with coastal-inspired cooking."
+  },
+  {
+    "name": "Ink & Olive",
+    "neighborhood": "Pasadena",
+    "cuisine": "Italian",
+    "rating": 4.7,
+    "price_range": "$$$",
+    "signature_dish": "Wild mushroom tagliatelle",
+    "vibes": [
+      "moody",
+      "romantic"
+    ],
+    "description": "A fictional intimate restaurant with dark teal walls and a small seasonal pasta menu."
+  },
+  {
+    "name": "Green Finch Cafe",
+    "neighborhood": "Oakland",
+    "cuisine": "Plant-based",
+    "rating": 4.4,
+    "price_range": "$",
+    "signature_dish": "Herbed chickpea grain bowl",
+    "vibes": [
+      "vegan",
+      "vegetarian",
+      "casual"
+    ],
+    "description": "A fictional bright cafe centered on vegetables and grains."
+  }
+]

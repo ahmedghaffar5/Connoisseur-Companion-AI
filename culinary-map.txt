@@ -1,0 +1,29 @@
+FICTIONAL CALIFORNIA CULINARY MAP - portfolio demonstration only.
+
+Cinder & Coast | Arts District, Los Angeles | American steakhouse
+A fictional candlelit steakhouse with charcoal tones, warm timber and a relaxed evening atmosphere.
+Vibes: moody, industrial
+
+Paper Lantern Table | Little Tokyo, Los Angeles | Japanese
+A fictional intimate dining room with rice-paper lanterns and understated presentation.
+Vibes: zen, quiet, vegetarian
+
+Juniper Courtyard | Pasadena | Italian
+A fictional garden-inspired trattoria with a sheltered courtyard and soft evening lighting.
+Vibes: romantic, cozy, vegetarian
+
+Marigold Masa | Oakland | Mexican
+A fictional counter-service kitchen serving colorful plant-forward plates.
+Vibes: casual, vegetarian, family
+
+Tideglass Kitchen | San Diego | Seafood
+A fictional light-filled dining room with coastal-inspired cooking.
+Vibes: sunny, casual
+
+Ink & Olive | Pasadena | Italian
+A fictional intimate restaurant with dark teal walls and a small seasonal pasta menu.
+Vibes: moody, romantic
+
+Green Finch Cafe | Oakland | Plant-based
+A fictional bright cafe centered on vegetables and grains.
+Vibes: vegan, vegetarian, casual

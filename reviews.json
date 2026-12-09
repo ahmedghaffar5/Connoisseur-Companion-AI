@@ -1,0 +1,44 @@
+[
+  {
+    "restaurant_name": "Cinder & Coast",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.7,
+    "review_text": "In this fictional sample visit, the oak-grilled ribeye with herb butter was the highlight. The moody atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Paper Lantern Table",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.8,
+    "review_text": "In this fictional sample visit, the miso-glazed eggplant with sesame rice was the highlight. The zen atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Juniper Courtyard",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.6,
+    "review_text": "In this fictional sample visit, the handmade lemon ricotta ravioli was the highlight. The romantic atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Marigold Masa",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.5,
+    "review_text": "In this fictional sample visit, the roasted squash and black bean tacos was the highlight. The casual atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Tideglass Kitchen",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.6,
+    "review_text": "In this fictional sample visit, the citrus grilled sea bass was the highlight. The sunny atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Ink & Olive",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.7,
+    "review_text": "In this fictional sample visit, the wild mushroom tagliatelle was the highlight. The moody atmosphere suited the occasion."
+  },
+  {
+    "restaurant_name": "Green Finch Cafe",
+    "reviewer": "Fictional sample guest",
+    "rating": 4.4,
+    "review_text": "In this fictional sample visit, the herbed chickpea grain bowl was the highlight. The vegan atmosphere suited the occasion."
+  }
+]
