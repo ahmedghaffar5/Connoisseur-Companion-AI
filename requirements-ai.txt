@@ -1,0 +1,4 @@
+-r requirements.txt
+langchain-ibm==1.0.4
+langchain-core==1.2.18
+ibm-watsonx-ai==1.9.2

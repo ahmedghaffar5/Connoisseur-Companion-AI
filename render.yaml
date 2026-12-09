@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: connoisseur-companion-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install --no-compile -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: APP_MODE
+        value: demo
+      - key: PYTHONUNBUFFERED
+        value: '1'
+      - key: GRADIO_ANALYTICS_ENABLED
+        value: 'False'

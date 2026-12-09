@@ -1,0 +1,13 @@
+FASTEST LIVE PORTFOLIO SETUP
+
+1. Extract this ZIP and open the folder in VS Code.
+2. Create a GitHub repo at https://github.com/new named connoisseur-companion-ai.
+3. Use the Git commands in README.md (replace YOUR_USERNAME).
+4. Go to https://dashboard.render.com/ > New > Web Service > connect your repo.
+5. Runtime: Python. Build: pip install --no-compile -r requirements.txt
+   Start: python app.py. Choose Free if offered.
+6. Open your actual onrender.com link, test a lookup, and add the URL to README.md.
+
+The default public demo uses actual MCP tools with original fictional data,
+not a language model. No API key is needed. See README.md to enable IBM Granite
+using your own Watsonx credentials. The original IBM lab data is not included.
