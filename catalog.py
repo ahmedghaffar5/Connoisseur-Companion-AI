@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 
-DATA = Path(__file__).resolve().parent / 'data'
+DATA = Path(__file__).resolve().parent
 
 def load(name):
     return json.loads((DATA / name).read_text(encoding='utf-8'))
