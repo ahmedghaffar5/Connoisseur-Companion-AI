@@ -4,12 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install --no-compile -r requirements.txt
-    startCommand: python app.py
-    healthCheckPath: /
+    startCommand: streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true
     envVars:
       - key: APP_MODE
         value: demo
-      - key: PYTHONUNBUFFERED
-        value: '1'
-      - key: GRADIO_ANALYTICS_ENABLED
-        value: 'False'

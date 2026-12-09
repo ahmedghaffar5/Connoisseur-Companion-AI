@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 SERVER_SCRIPT = str(Path(__file__).resolve().parent / 'server.py')
@@ -84,9 +85,38 @@ async def llm_reply(client, question, history):
             return 'Too many tool requests. Please narrow your question.'
     return 'Tool-call limit reached. Please try a more specific question.'
 
-async def chat_with_agent(question, history, mode):
+class TracedClient:
+    """Record real MCP calls; no simulated tool results in the deployed UI."""
+    def __init__(self, client):
+        self.client = client
+        self.trace = []
+
+    async def list_tools(self):
+        return await self.client.list_tools()
+
+    async def call_tool(self, name, arguments):
+        started = time.monotonic()
+        status = 'error'
+        try:
+            result = await self.client.call_tool(name, arguments)
+            status = 'error' if getattr(result, 'is_error', False) else 'ok'
+            return result
+        finally:
+            self.trace.append({'tool': name, 'status': status,
+                               'elapsed_ms': round((time.monotonic() - started) * 1000)})
+
+async def chat_with_trace(question, history, mode):
     from fastmcp.client import Client, PythonStdioTransport
     async with Client(PythonStdioTransport(script_path=SERVER_SCRIPT)) as client:
+        traced = TracedClient(client)
         if mode == 'watsonx':
-            return await llm_reply(client, question, history)
-        return await demo_reply(client, question, history)
+            answer = await llm_reply(traced, question, history)
+        elif mode == 'demo':
+            answer = await demo_reply(traced, question, history)
+        else:
+            raise ValueError('Unknown app mode')
+        return answer, traced.trace
+
+async def chat_with_agent(question, history, mode):
+    answer, _ = await chat_with_trace(question, history, mode)
+    return answer

@@ -1,0 +1,15 @@
+Packaging verification (Streamlit edition)
+
+PASS: Python source compilation.
+PASS: 8 catalog, router and trace-wrapper unit tests.
+SKIP: 1 Streamlit AppTest smoke test (Streamlit is unavailable locally).
+NOT RUN: Real MCP transport smoke test (FastMCP unavailable locally).
+NOT RUN: IBM Watsonx live inference (personal credentials not supplied).
+NOT RUN: Streamlit Community Cloud deployment (requires account authorization).
+
+The build environment could not resolve/download the pinned Streamlit package.
+The ZIP includes test.py for real tool/resource discovery, and the UI smoke test.
+The prior source catalog and MCP server were preserved unchanged. The Streamlit
+entrypoint uses the same actual MCP stdio transport as the original portfolio
+host, with added tracing and request limits. No synthetic success logs or live
+deployment URLs are included.

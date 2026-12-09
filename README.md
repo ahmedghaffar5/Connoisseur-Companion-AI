@@ -1,20 +1,30 @@
-# Connoisseur Companion
+# Connoisseur Companion AI
 
-**Restaurant discovery assistant | Python · MCP · FastMCP · Gradio · IBM watsonx (optional)**
+**Restaurant discovery assistant | Streamlit · Python · MCP · FastMCP · IBM watsonx (optional)**
 
-A portfolio adaptation of my IBM RAG and Agentic AI capstone chatbot. It demonstrates a read-only MCP server, dynamic tool discovery, structured retrieval and an optional IBM Granite agent that chooses and calls tools. The public demo uses real MCP calls with deterministic routing, without paid model inference. All included restaurant names, ratings and reviews are fictional examples created for this portfolio adaptation. It is not a directory of real businesses.
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Community%20Cloud-FF4B4B)](https://streamlit.io/cloud)
+[![MCP](https://img.shields.io/badge/MCP-stdio-2F855A)](https://modelcontextprotocol.io/)
+
+A portfolio adaptation of the IBM RAG and Agentic AI capstone chatbot. This edition keeps the Python host, FastMCP server and fictional restaurant catalog, and introduces a Streamlit chat UI with per-response tool-call traces. The public demo uses real MCP calls with deterministic routing, without paid model inference. Optional IBM Granite integration enables LLM-driven tool selection. All included restaurant names, ratings and reviews are fictional portfolio examples, not a real business directory.
+
+## Live demo
+
+Deploy with the instructions below, then add your actual `https://...streamlit.app` URL to the repository's About > Website field and here in the README. A live link is not bundled because deployment must happen in your own account.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI[Gradio UI] --> Host[Python MCP host]
-    Host --> Router[Demo routing]
+    UI[Streamlit chat UI] --> Host[Python MCP host]
+    Host --> Router[Deterministic demo routing]
     Host --> LLM[Optional IBM Granite]
     Router --> Server[FastMCP stdio server]
     LLM --> Server
-    Server --> Data[Original fictional JSON catalog]
+    Server --> Data[Fictional JSON catalog]
     Server --> Resource[Culinary map resource]
+    Server --> Host
+    Host --> UI
 ```
 
 | Tool | Function |
@@ -24,68 +34,92 @@ flowchart LR
 | `get_review` | Retrieve a fictional sample review |
 | `culinary-map://california` | Read the sample culinary map resource |
 
+The UI does not generate fake tool results. Every demo answer uses an MCP client connected to the server over stdio. Expand **MCP tool calls** to see the tools called, protocol success/error status and elapsed time. Each request starts its own MCP session and closes it when done. History is session-local and bounded; server-wide concurrency is limited to one request.
+
+## Deploy free on Streamlit Community Cloud
+
+1. Extract the ZIP and upload the **contents** of the `connoisseur-companion-ai` folder to your existing [GitHub repository](https://github.com/ahmedghaffar5/Connoisseur-Companion-AI). Use Add file > Upload files in the browser, including `data/`, `.streamlit/`, and the updated `requirements.txt`. Commit to `main`, replacing same-named files. Do not upload the ZIP, virtual environments, or secret files. If the browser omits hidden files, the app still runs without the optional theme; you can create `.streamlit/config.toml` manually from the included file.
+2. Sign in at [share.streamlit.io](https://share.streamlit.io/) with GitHub and authorize repository access.
+3. Create app > Yup, I have an app. Use these settings:
+
+   | Field | Value |
+   |---|---|
+   | Repository | `ahmedghaffar5/Connoisseur-Companion-AI` |
+   | Branch | `main` |
+   | Main file path | `streamlit_app.py` |
+   | App URL | `connoisseur-companion-ai` (if available) |
+   | Advanced settings: Python version | `3.12` |
+   | Secrets | Empty for demo mode |
+
+4. Deploy. Streamlit installs `requirements.txt` automatically. Use **Manage app** for logs if a build or runtime error occurs. Test a named lookup, vibe search and review; expand the tool traces. Add the actual public URL to GitHub.
+
+Streamlit describes Community Cloud as free. Normal signup uses a GitHub account, not a credit card. The service has resource limits and can hibernate after 12 hours without traffic; visitors can wake it. See [deployment docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [app management docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
+
 ## Quick local start (Windows PowerShell)
 
-Install Python 3.12, open this folder in VS Code and run:
+Python 3.12 is recommended; Python 3.11 is also supported by the selected dependencies subject to pip resolution. Open the folder in VS Code and run:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe test.py
-.\.venv\Scripts\python.exe app.py
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-Open http://localhost:7860. Try `Tell me about Cinder & Coast`, `Find moody restaurants` or `Review Cinder & Coast`.
+If only Python 3.11 is installed, replace `py -3.12` with `py -3.11`. On Linux/macOS, use `python3.12 -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -r requirements.txt`, `python test.py`, and `python -m streamlit run streamlit_app.py`. Open the local address printed by Streamlit (normally http://localhost:8501).
 
-On macOS/Linux use `python3.12 -m venv .venv`, then `source .venv/bin/activate`, `pip install -r requirements.txt`, `python test.py`, `python app.py`.
+### Sample questions
 
-## Deploy to Render from GitHub (no API key required)
+- Tell me about Cinder & Coast
+- Find moody restaurants
+- Zen dining in Little Tokyo?
+- Review Cinder & Coast
 
-1. Create a repository named `connoisseur-companion-ai` at https://github.com/new. Do not initialize it with a README if using the commands below. Publish only material you have permission to share.
-2. Open the extracted project folder in VS Code. In its terminal run:
+## Optional: actual IBM Granite LLM mode
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Publish Connoisseur Companion portfolio demo"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/connoisseur-companion-ai.git
-   git push -u origin main
-   ```
+Demo mode is the default and free of model API calls. The capstone's IBM Skills Network credentials are not included; obtain your own IBM Cloud watsonx.ai API key, project and model access. Model usage may cost money. Keep paid inference private or enforce provider quotas.
 
-   Replace `YOUR_USERNAME`. Git may ask you to sign in or set your commit name/email.
-3. Open https://dashboard.render.com/ and choose **New > Web Service**, connect GitHub and select your repo.
-4. Runtime: Python. Build command: `pip install --no-compile -r requirements.txt`. Start command: `python app.py`. Choose Free if available. The included `.python-version` selects Python 3.12. The app uses Render's `PORT` variable. A `render.yaml` Blueprint is also included for optional automated configuration.
-5. Deploy, open the provided `onrender.com` URL and test a restaurant lookup. Add that actual link to the README and pin this repo on your GitHub profile.
+For local AI mode: install `requirements-ai.txt` instead of `requirements.txt` and copy `.env.example` to `.env`. Set the values described below. For Streamlit Cloud AI mode, copy the three additional model dependency lines from `requirements-ai.txt` into the root `requirements.txt` (do not copy its `-r requirements.txt` line), commit the change, and set the following root-level TOML entries in the app's **Settings > Secrets**. Streamlit exposes root-level secrets as environment variables; the app reads them without printing them.
 
-The free service can sleep after inactivity and may have memory/resource constraints. If it runs out of memory, use a larger instance or another Python host. See https://render.com/docs/free and https://render.com/docs/web-services. This ZIP is not a hosted service by itself.
+```toml
+APP_MODE = "watsonx"
+WATSONX_APIKEY = "YOUR_PRIVATE_KEY"
+WATSONX_PROJECT_ID = "YOUR_PROJECT_ID"
+WATSONX_URL = "https://us-south.ml.cloud.ibm.com"
+WATSONX_MODEL_ID = "ibm/granite-4-h-small"
+APP_PASSWORD = "YOUR_STRONG_PRIVATE_PASSWORD"
+```
 
-## Optional: enable the actual IBM Granite LLM
+Use a supported tool-calling model in your IBM account. The Streamlit interface requires a password by default in AI mode. This simple session-based gate is suitable for a personal demonstration, not a production identity or rate-limiting system. Only set `ALLOW_PUBLIC_LLM = "1"` when you intentionally accept public model usage and have provider billing/usage controls. Never commit `.env` or `.streamlit/secrets.toml`. The app does not silently substitute demo responses if AI mode fails.
 
-The original capstone ran inside IBM Skills Network. Its lab credentials are not included and may not work outside the lab. Obtain your own IBM Cloud watsonx.ai API key, project and model access. Usage may cost money.
+## Tests and verification
 
-- Local: copy `.env.example` to `.env` and edit the values. Install `requirements-ai.txt` instead of `requirements.txt`. Restart `app.py`.
-- Render: change the build command to `pip install --no-compile -r requirements-ai.txt` and add these environment variables in the service dashboard (never commit secrets).
+- `python -m unittest discover -s tests -v`: catalog, deterministic router and trace wrapper unit tests. Router tests use a test double; these tests are not a real MCP transport check.
+- `python test.py`: real MCP transport, tool discovery, resource and demo smoke test. Requires installed dependencies.
+- `python -m unittest discover -s tests -p test_streamlit_ui.py -v` (or test discovery above): Streamlit AppTest initial render and example-button test with a mocked agent; requires Streamlit.
+- See `VERIFICATION.txt` for checks performed when packaging. Actual cloud deployment and real MCP/Watsonx operation must be tested in your environment.
 
-| Variable | Value |
-|---|---|
-| `APP_MODE` | `watsonx` |
-| `WATSONX_APIKEY` | Your private IBM Cloud API key |
-| `WATSONX_PROJECT_ID` | Your project ID |
-| `WATSONX_URL` | Your regional endpoint; default `https://us-south.ml.cloud.ibm.com` |
-| `WATSONX_MODEL_ID` | An available tool-calling model; default `ibm/granite-4-h-small` |
-| `APP_USERNAME` | A chosen demo login |
-| `APP_PASSWORD` | A strong private demo password |
+## Project structure
 
-AI mode requires a login by default to protect paid inference. Only set `ALLOW_PUBLIC_LLM=1` if you explicitly accept the exposure and have configured provider quotas/budget limits. Queue size, input length, response length and tool-call iterations are bounded, but these are not substitutes for billing limits. For public recruiter access, the default no-key demo is safer. The AI mode does not silently fall back to fake AI responses when a model call fails.
+```
+streamlit_app.py       # Streamlit entrypoint
+agent.py               # MCP host, deterministic router, optional LLM, trace wrapper
+server.py              # FastMCP read-only server
+catalog.py             # JSON catalog tools
+data/                  # Original fictional samples
+tests/                 # Unit/UI tests
+test.py                # Actual MCP transport smoke test
+.streamlit/config.toml # Optional UI theme
+requirements.txt       # Streamlit demo dependencies
+requirements-ai.txt    # Optional model integration
+app.py                 # Retained original Gradio UI (optional)
+requirements-gradio.txt# Optional Gradio dependency set
+render.yaml            # Optional alternative hosting configuration
+```
 
-## Tests and limitations
+For the original Gradio UI locally, install `requirements-gradio.txt` and run `python app.py`. It is not the Streamlit Cloud entrypoint.
 
-- `python -m unittest discover -s tests -v`: catalog and deterministic router checks (the router uses a test double for MCP).
-- `python test.py`: real MCP transport, tool discovery, resource and demo retrieval smoke test after dependencies are installed.
-- The reference architecture derives from the completed capstone, not the entire multi-module RAG pipeline. This portfolio app does not claim to deploy the vector index or multi-agent workflows from other labs.
-- Review the generated response for grounding and check your hosting logs. LLM output may contain errors. No credentials, original course datasets, or official grading screenshots are shipped.
+## Scope and credits
 
-## Credits
-
-Based on the IBM RAG and Agentic AI Professional Certificate capstone learning project, with AI-assisted portfolio adaptation. Not an official IBM product or restaurant guide.
+This portfolio app demonstrates MCP retrieval and tool calling, not the entire multi-module RAG pipeline. It does not deploy the capstone's vector index or other multi-agent workflows. Sample data is fictional. LLM output may contain errors. Based on the IBM RAG and Agentic AI Professional Certificate capstone learning project, with AI-assisted portfolio adaptation. Not an official IBM product.

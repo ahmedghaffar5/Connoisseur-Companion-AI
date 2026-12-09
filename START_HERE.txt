@@ -1,13 +1,25 @@
-FASTEST LIVE PORTFOLIO SETUP
+CONNOISSEUR COMPANION - STREAMLIT CLOUD DEPLOYMENT
 
-1. Extract this ZIP and open the folder in VS Code.
-2. Create a GitHub repo at https://github.com/new named connoisseur-companion-ai.
-3. Use the Git commands in README.md (replace YOUR_USERNAME).
-4. Go to https://dashboard.render.com/ > New > Web Service > connect your repo.
-5. Runtime: Python. Build: pip install --no-compile -r requirements.txt
-   Start: python app.py. Choose Free if offered.
-6. Open your actual onrender.com link, test a lookup, and add the URL to README.md.
+1. Extract the ZIP and open the inner connoisseur-companion-ai folder.
+2. Open https://github.com/ahmedghaffar5/Connoisseur-Companion-AI
+   Choose Add file > Upload files. Drag the CONTENTS of the extracted
+   folder into the upload page, including data/ and .streamlit/.
+   Commit to main; replace same-named files. No Git installation needed.
+3. Sign in with GitHub at https://share.streamlit.io/.
+   Create app > Yup, I have an app.
+   Repository: ahmedghaffar5/Connoisseur-Companion-AI
+   Branch: main
+   Main file path: streamlit_app.py
+   App URL: connoisseur-companion-ai (or another available name)
+   Advanced settings: Python 3.12. Leave Secrets empty for demo mode.
+   Deploy.
+4. Try Tell me about Cinder & Coast, Find moody restaurants, and
+   Review Cinder & Coast. Expand MCP tool calls beneath each response.
+5. Add your actual streamlit.app URL to the GitHub About > Website field.
 
-The default public demo uses actual MCP tools with original fictional data,
-not a language model. No API key is needed. See README.md to enable IBM Granite
-using your own Watsonx credentials. The original IBM lab data is not included.
+Free Community Cloud hosting does not normally require a payment card.
+Apps may hibernate after inactivity. The default public demo uses actual
+MCP retrieval, with deterministic routing and original fictional data.
+No AI API key is needed. Optional Watsonx mode requires your own account,
+credentials, additional packages and appropriate access/cost controls.
+See README.md for complete instructions and verification limitations.
