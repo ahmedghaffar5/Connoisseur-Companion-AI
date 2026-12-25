@@ -1,15 +1,42 @@
-Packaging verification (Streamlit edition)
+Final local verification
 
-PASS: Python source compilation.
-PASS: 8 catalog, router and trace-wrapper unit tests.
-SKIP: 1 Streamlit AppTest smoke test (Streamlit is unavailable locally).
-NOT RUN: Real MCP transport smoke test (FastMCP unavailable locally).
-NOT RUN: IBM Watsonx live inference (personal credentials not supplied).
-NOT RUN: Streamlit Community Cloud deployment (requires account authorization).
+Owner-reported live checks:
+- Gemini 3.1 Flash Lite: general 1,592 ms, contextual follow-up 1,285 ms,
+  restaurant MCP function calling 2,442 ms — all passed.
+- Gemini 3.5 Flash Lite: general 1,767 ms, contextual follow-up 4,887 ms,
+  restaurant MCP function calling 5,333 ms — all passed.
+- Gemma 4 26B: general generation InternalServerError; contextual follow-up
+  passed; MCP capability not reported. Disabled.
+- Gemma 4 31B: general generation InternalServerError; contextual follow-up
+  APITimeoutError; MCP capability not reported. Disabled.
 
-The build environment could not resolve/download the pinned Streamlit package.
-The ZIP includes test.py for real tool/resource discovery, and the UI smoke test.
-The prior source catalog and MCP server were preserved unchanged. The Streamlit
-entrypoint uses the same actual MCP stdio transport as the original portfolio
-host, with added tracing and request limits. No synthetic success logs or live
-deployment URLs are included.
+Production routing:
+- Primary: gemini-3.1-flash-lite.
+- Fallback: gemini-3.5-flash-lite, used only before the first successful
+  interaction. A partially completed turn or MCP call is never replayed.
+- Both Gemini models use dashboard limits of 15 RPM, 250,000 TPM, 500 RPD;
+  local safety limits are 12 RPM, 225,000 TPM, 450 RPD per model.
+- Streamlit Community Cloud is the only supported hosted deployment target.
+  No deployment was performed.
+
+Local access:
+- `.env` selects Gemini 3.1 with Gemini 3.5 fallback and keeps public access off.
+- `APP_PASSWORD` is not configured, so live AI remains locked until a strong
+  private password is added. Preserve the existing GEMINI_API_KEY value.
+
+Final automated checks:
+- PASS: `.\.venv\Scripts\python.exe -m pytest -q` — 58 passed.
+- PASS: `.\.venv\Scripts\python.exe -m pytest .\test_streamlit_ui.py -q` — 2 passed.
+- PASS: `.\.venv\Scripts\python.exe -m pip check` — no broken requirements.
+- PASS: `.\.venv\Scripts\ruff.exe check .` — no findings.
+- PASS: `.\.venv\Scripts\python.exe .\test.py` — MCP smoke test.
+- PASS: Python compilation for `streamlit_app.py` and `test_streamlit_ui.py`.
+- PASS: `git diff --check`.
+
+Local browser validation (temporary test credentials; no live AI requests):
+- Incorrect password was rejected and cleared; the configured temporary password unlocked the live-AI controls.
+- Locked-mode guidance, offline fictional restaurant lookup, new conversation, conversation selection, clear-session confirmation, About dialog and light/dark switching were exercised. Clearing removed only the temporary test conversation.
+- The export control was enabled and clicked, but the integrated browser did not surface a download event; receipt and content of the exported file remain unverified.
+- Emulated viewports from 360×800 through 1920×1080 showed no horizontal overflow; app content starts below Streamlit's 60 px fixed header.
+
+No additional live API requests were made. No deployment was performed.

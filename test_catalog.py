@@ -1,8 +1,10 @@
 import json
 import unittest
 from types import SimpleNamespace
+
 import catalog
 from agent import demo_reply
+
 
 class CatalogTests(unittest.TestCase):
     def test_named(self):

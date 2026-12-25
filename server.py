@@ -1,6 +1,7 @@
 """MCP server: real stdio transport, three read-only tools, one resource."""
 from fastmcp import FastMCP
-from catalog import get_restaurant_info, recommend_by_vibe, get_review, get_culinary_map
+
+from catalog import get_culinary_map, get_restaurant_info, get_review, recommend_by_vibe
 
 mcp = FastMCP('Connoisseur-Server')
 mcp.tool()(get_restaurant_info)

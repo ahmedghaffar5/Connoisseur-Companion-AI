@@ -1,11 +1,13 @@
 """Integration smoke test, no LLM/API credentials required."""
 import asyncio
 import json
-from fastmcp.client import Client, PythonStdioTransport
-from agent import SERVER_SCRIPT, demo_reply
+
+from agent import demo_reply
+from services.mcp_service import open_mcp_client
+
 
 async def main():
-    async with Client(PythonStdioTransport(script_path=SERVER_SCRIPT)) as client:
+    async with open_mcp_client() as client:
         tools = {t.name for t in await client.list_tools()}
         assert {'get_restaurant_info', 'recommend_by_vibe', 'get_review'} <= tools
         resources = await client.list_resources()

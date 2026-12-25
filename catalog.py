@@ -1,6 +1,6 @@
 """Read-only tools for an original fictional restaurant dataset."""
-from pathlib import Path
 import json
+from pathlib import Path
 
 DATA = Path(__file__).resolve().parent
 
