@@ -11,7 +11,7 @@ CONNOISSEUR COMPANION - STREAMLIT CLOUD DEPLOYMENT
    Branch: main
    Main file path: streamlit_app.py
    App URL: connoisseur-companion-ai (or another available name)
-   Advanced settings: Python 3.12. Leave Secrets empty for demo mode.
+   Advanced settings: Python 3.11. Leave Secrets empty for Offline Demo.
    Deploy.
 4. Try Tell me about Cinder & Coast, Find moody restaurants, and
    Review Cinder & Coast. Expand MCP tool calls beneath each response.
@@ -20,6 +20,6 @@ CONNOISSEUR COMPANION - STREAMLIT CLOUD DEPLOYMENT
 Free Community Cloud hosting does not normally require a payment card.
 Apps may hibernate after inactivity. The default public demo uses actual
 MCP retrieval, with deterministic routing and original fictional data.
-No AI API key is needed. Optional Watsonx mode requires your own account,
-credentials, additional packages and appropriate access/cost controls.
-See README.md for complete instructions and verification limitations.
+No AI API key is needed for Offline Demo. Optional Gemini access is disabled
+unless you configure a private API key and APP_PASSWORD in Streamlit Secrets.
+See README.md for the complete setup, access controls, and verification limits.

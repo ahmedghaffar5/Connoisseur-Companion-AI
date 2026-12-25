@@ -1,7 +1,9 @@
 import unittest
 from types import SimpleNamespace
-from agent import TracedClient, demo_reply
+
 import catalog
+from agent import TracedClient, demo_reply
+
 
 class FakeClient:
     async def call_tool(self, name, arguments):
@@ -21,5 +23,5 @@ class TraceTests(unittest.IsolatedAsyncioTestCase):
                 raise RuntimeError('test failure')
         client = TracedClient(Broken())
         with self.assertRaises(RuntimeError):
-            await client.call_tool('get_review', {})
+            await client.call_tool('get_review', {'restaurant_name': 'Cinder & Coast'})
         self.assertEqual(client.trace[0]['status'], 'error')

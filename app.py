@@ -1,21 +1,21 @@
-"""Gradio entry point for local, Render and other Python hosting."""
+"""Legacy local-only Gradio entry point for the offline restaurant demo."""
 import asyncio
 import logging
 import os
-from dotenv import load_dotenv
+
 import gradio as gr
+from dotenv import load_dotenv
+
 from agent import chat_with_agent
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 MODE = os.getenv('APP_MODE', 'demo').lower()
-if MODE not in ('demo', 'watsonx'):
-    raise ValueError('APP_MODE must be demo or watsonx')
-if MODE == 'watsonx' and not all(os.getenv(k) for k in ('WATSONX_APIKEY', 'WATSONX_PROJECT_ID')):
-    raise RuntimeError('Watsonx mode requires WATSONX_APIKEY and WATSONX_PROJECT_ID')
+if MODE != 'demo':
+    raise ValueError('The legacy Gradio entry point supports APP_MODE=demo only; use Streamlit for Gemini.')
 
-LABEL = ('**AI mode:** IBM Granite + MCP tool calling.' if MODE == 'watsonx' else
-         '**Public demo mode:** real MCP retrieval using rule-based routing; no LLM calls or API key required.')
+LABEL = '**Offline Demo:** real MCP retrieval using rule-based routing; no LLM calls or API key required.'
 
 async def handle_chat(message, history):
     history = list(history or [])
@@ -30,8 +30,8 @@ async def handle_chat(message, history):
     yield pending
     try:
         answer = await asyncio.wait_for(chat_with_agent(message, history, MODE), timeout=100)
-    except Exception as error:
-        logging.error('Request failed: %s', type(error).__name__)
+    except (OSError, RuntimeError, TimeoutError, ValueError) as error:
+        logger.error('Request failed: %s', type(error).__name__)
         answer = 'The request could not be completed. Please retry or contact the demo owner.'
     yield history + [{'role': 'user', 'content': message}, {'role': 'assistant', 'content': answer}]
 
@@ -56,8 +56,6 @@ def launch():
     username, password = os.getenv('APP_USERNAME'), os.getenv('APP_PASSWORD')
     if bool(username) != bool(password):
         raise RuntimeError('Set both APP_USERNAME and APP_PASSWORD, or neither.')
-    if MODE == 'watsonx' and not username and os.getenv('ALLOW_PUBLIC_LLM') != '1':
-        raise RuntimeError('Protect paid inference with APP_USERNAME and APP_PASSWORD. Explicit opt-in: ALLOW_PUBLIC_LLM=1.')
     demo.queue(max_size=8, default_concurrency_limit=1).launch(
         server_name=os.getenv('HOST', '0.0.0.0'),
         server_port=int(os.getenv('PORT', '7860')),

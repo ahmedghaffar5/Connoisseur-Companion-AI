@@ -1,125 +1,129 @@
 # Connoisseur Companion AI
 
-**Restaurant discovery assistant | Streamlit · Python · MCP · FastMCP · IBM watsonx (optional)**
+**General-purpose Gemini assistant with read-only restaurant discovery tools**
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)](https://www.python.org/)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Community%20Cloud-FF4B4B)](https://streamlit.io/cloud)
 [![MCP](https://img.shields.io/badge/MCP-stdio-2F855A)](https://modelcontextprotocol.io/)
 
-A portfolio adaptation of the IBM RAG and Agentic AI capstone chatbot. This edition keeps the Python host, FastMCP server and fictional restaurant catalog, and introduces a Streamlit chat UI with per-response tool-call traces. The public demo uses real MCP calls with deterministic routing, without paid model inference. Optional IBM Granite integration enables LLM-driven tool selection. All included restaurant names, ratings and reviews are fictional portfolio examples, not a real business directory.
+Connoisseur Companion AI combines a general-purpose Google Gemini assistant with an optional fictional restaurant catalog accessed through read-only MCP tools. The app also includes an offline mode that needs no model key and retrieves all restaurant results from the local MCP server. Restaurant names, ratings and reviews are fictional portfolio samples, not a real business directory.
 
-## Live demo
+## Features
 
-Deploy with the instructions below, then add your actual `https://...streamlit.app` URL to the repository's About > Website field and here in the README. A live link is not bundled because deployment must happen in your own account.
+- **Auto AI:** general-purpose answers with restaurant tools available when relevant.
+- **General AI:** writing, coding, explanations, summaries and other general requests, with no MCP tools attached.
+- **Dining AI:** fictional restaurant lookup, atmosphere search and sample reviews through MCP.
+- **Offline Demo:** deterministic routing to the same MCP catalog, without model API calls.
+- Per-response MCP activity traces, bounded conversation history and tool-call limits.
+- Optional password-protected live AI access; live access is disabled unless credentials and an access policy are configured.
+- Responsive chat workspace with a server-side password gate, session-only conversation controls and light/dark themes.
 
-## Architecture
+Gemini requests use the Google Gen AI Interactions API with `store=False`. Model output is untrusted and may be inaccurate; the assistant has no web browsing or code execution. `gemini-3.1-flash-lite` is the primary model; the verified `gemini-3.5-flash-lite` is its fallback. The owner reports all three live checks passing for each model: general generation (1,592/1,767 ms), contextual follow-up (1,285/4,887 ms), and restaurant MCP calling (2,442/5,333 ms), respectively. The Gemma 4 26B general-generation check returned `InternalServerError` while contextual follow-up passed; Gemma 4 31B returned `InternalServerError` for general generation and `APITimeoutError` for contextual follow-up. Gemma MCP checks were not reported; both Gemma models remain disabled.
 
-```mermaid
-flowchart LR
-    UI[Streamlit chat UI] --> Host[Python MCP host]
-    Host --> Router[Deterministic demo routing]
-    Host --> LLM[Optional IBM Granite]
-    Router --> Server[FastMCP stdio server]
-    LLM --> Server
-    Server --> Data[Fictional JSON catalog]
-    Server --> Resource[Culinary map resource]
-    Server --> Host
-    Host --> UI
-```
+Both enabled Gemini models use the supplied dashboard limits of 15 RPM, 250,000 TPM, and 500 RPD, with local safety limits of 12 RPM, 225,000 TPM, and 450 RPD. These limits are enforced per model. Fallback is permitted only when the primary fails before returning any successful interaction; after an interaction or MCP tool execution begins, the service never replays the turn on another model. The 1,024-token default output cap remains configurable up to 4,096. History is trimmed using a conservative text-length token estimate, not the provider tokenizer. Quotas are process-local, reset on restart, and are not shared across Cloud replicas or a substitute for provider billing limits.
 
-| Tool | Function |
-|---|---|
-| `get_restaurant_info` | Search by restaurant name |
-| `recommend_by_vibe` | Search atmosphere, cuisine or neighborhood |
-| `get_review` | Retrieve a fictional sample review |
-| `culinary-map://california` | Read the sample culinary map resource |
+The chat UI shows progress while a response is being generated, then renders the completed answer. Token-by-token streaming is not implemented: the current custom Streamlit component processes a turn as one backend event, and streaming was not added because it would require changing that interaction architecture.
 
-The UI does not generate fake tool results. Every demo answer uses an MCP client connected to the server over stdio. Expand **MCP tool calls** to see the tools called, protocol success/error status and elapsed time. Each request starts its own MCP session and closes it when done. History is session-local and bounded; server-wide concurrency is limited to one request.
+Google's free-tier terms may permit prompts and responses to be used to improve its products and to be reviewed. **Do not submit sensitive, confidential, or personal information.** Review the current provider terms, model availability, pricing and quota settings before enabling live access.
 
-## Deploy free on Streamlit Community Cloud
+## Deploy on Streamlit Community Cloud
 
-1. Extract the ZIP and upload the **contents** of the `connoisseur-companion-ai` folder to your existing [GitHub repository](https://github.com/ahmedghaffar5/Connoisseur-Companion-AI). Use Add file > Upload files in the browser, including `data/`, `.streamlit/`, and the updated `requirements.txt`. Commit to `main`, replacing same-named files. Do not upload the ZIP, virtual environments, or secret files. If the browser omits hidden files, the app still runs without the optional theme; you can create `.streamlit/config.toml` manually from the included file.
-2. Sign in at [share.streamlit.io](https://share.streamlit.io/) with GitHub and authorize repository access.
-3. Create app > Yup, I have an app. Use these settings:
+Streamlit Community Cloud is the only supported hosted deployment target in this repository. No deployment is performed by these instructions.
 
-   | Field | Value |
-   |---|---|
-   | Repository | `ahmedghaffar5/Connoisseur-Companion-AI` |
-   | Branch | `main` |
-   | Main file path | `streamlit_app.py` |
-   | App URL | `connoisseur-companion-ai` (if available) |
-   | Advanced settings: Python version | `3.12` |
-   | Secrets | Empty for demo mode |
+1. Push the repository to GitHub and open [share.streamlit.io](https://share.streamlit.io/).
+2. Create an app using the repository, the branch you want to deploy, and `streamlit_app.py` as the main file.
+3. Select Python 3.11 if prompted. Streamlit installs the pinned dependencies in `requirements.txt`.
+4. Leave Secrets empty to run Offline Demo. To enable Gemini, add the following root-level settings in **Manage app > Settings > Secrets**:
 
-4. Deploy. Streamlit installs `requirements.txt` automatically. Use **Manage app** for logs if a build or runtime error occurs. Test a named lookup, vibe search and review; expand the tool traces. Add the actual public URL to GitHub.
+   ```toml
+   APP_MODE = "gemini"
+   GEMINI_API_KEY = "YOUR_PRIVATE_API_KEY"
+   GEMINI_MODEL = "gemini-3.1-flash-lite"
+   GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+   APP_PASSWORD = "YOUR_STRONG_PRIVATE_PASSWORD"
+   ALLOW_PUBLIC_LLM = "0"
+   ```
 
-Streamlit describes Community Cloud as free. Normal signup uses a GitHub account, not a credit card. The service has resource limits and can hibernate after 12 hours without traffic; visitors can wake it. See [deployment docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [app management docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
+   `APP_PASSWORD` protects live AI with a simple session gate. For intentionally public access, omit the password and set `ALLOW_PUBLIC_LLM = "1"` instead; this is not recommended for an unmetered public app. Configure provider-side budgets and limits before allowing public access. Never commit `.env` or `.streamlit/secrets.toml`.
 
-## Quick local start (Windows PowerShell)
+5. Test the deployed app using a general question and the fictional restaurant suggestions. Check Streamlit app logs if startup or requests fail.
 
-Python 3.12 is recommended; Python 3.11 is also supported by the selected dependencies subject to pip resolution. Open the folder in VS Code and run:
+Streamlit Community Cloud has resource and availability limits. The app's in-process concurrency and quota controls are not distributed across replicas and reset on restart.
+
+## Local setup (Windows PowerShell)
+
+Python 3.11 is required by the pinned Google Gen AI SDK.
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check --select E4,E7,E9,F,I agent.py app.py streamlit_app.py test.py verify_live.py core providers services tests test_streamlit_ui.py test_trace.py
 .\.venv\Scripts\python.exe test.py
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-If only Python 3.11 is installed, replace `py -3.12` with `py -3.11`. On Linux/macOS, use `python3.12 -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -r requirements.txt`, `python test.py`, and `python -m streamlit run streamlit_app.py`. Open the local address printed by Streamlit (normally http://localhost:8501).
+For Linux or macOS, create a Python 3.11 virtual environment, install `requirements-dev.txt`, then use `python -m pytest -q`, `python -m pip check`, `python test.py`, and `python -m streamlit run streamlit_app.py`.
 
-### Sample questions
+### Configuration
 
-- Tell me about Cinder & Coast
-- Find moody restaurants
-- Zen dining in Little Tokyo?
-- Review Cinder & Coast
+Copy `.env.example` to `.env` for local settings. Environment variables take precedence over Streamlit Secrets and `.env` values. The default is `APP_MODE=demo`. To use live Gemini locally, set `APP_MODE=gemini`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite`, and preserve your existing `GEMINI_API_KEY`. Set a strong, private `APP_PASSWORD`; leave `ALLOW_PUBLIC_LLM=0`. Without an application password, live AI remains locked. In PowerShell, edit only these non-secret entries in `.env`, keep the API key unchanged, and launch with `.\.venv\Scripts\python.exe -m streamlit run .\streamlit_app.py`. Enter the configured password in the app to unlock AI.
 
-## Optional: actual IBM Granite LLM mode
+Optional bounded controls include `MAX_HISTORY_MESSAGES`, `MAX_CONTEXT_TOKENS`, `MAX_TOOL_ROUNDS`, `MAX_CONCURRENT_REQUESTS`, `AI_TIMEOUT_SECONDS`, and `AI_MAX_RETRIES`. Invalid values fail startup instead of silently falling back.
 
-Demo mode is the default and free of model API calls. The capstone's IBM Skills Network credentials are not included; obtain your own IBM Cloud watsonx.ai API key, project and model access. Model usage may cost money. Keep paid inference private or enforce provider quotas.
+## MCP tools
 
-For local AI mode: install `requirements-ai.txt` instead of `requirements.txt` and copy `.env.example` to `.env`. Set the values described below. For Streamlit Cloud AI mode, copy the three additional model dependency lines from `requirements-ai.txt` into the root `requirements.txt` (do not copy its `-r requirements.txt` line), commit the change, and set the following root-level TOML entries in the app's **Settings > Secrets**. Streamlit exposes root-level secrets as environment variables; the app reads them without printing them.
+| Tool | Purpose |
+|---|---|
+| `get_restaurant_info` | Search the sample restaurant catalog |
+| `recommend_by_vibe` | Search sample restaurants by atmosphere, cuisine or neighborhood |
+| `get_review` | Retrieve a fictional sample review |
+| `culinary-map://california` | Read the sample culinary map resource |
 
-```toml
-APP_MODE = "watsonx"
-WATSONX_APIKEY = "YOUR_PRIVATE_KEY"
-WATSONX_PROJECT_ID = "YOUR_PROJECT_ID"
-WATSONX_URL = "https://us-south.ml.cloud.ibm.com"
-WATSONX_MODEL_ID = "ibm/granite-4-h-small"
-APP_PASSWORD = "YOUR_STRONG_PRIVATE_PASSWORD"
-```
-
-Use a supported tool-calling model in your IBM account. The Streamlit interface requires a password by default in AI mode. This simple session-based gate is suitable for a personal demonstration, not a production identity or rate-limiting system. Only set `ALLOW_PUBLIC_LLM = "1"` when you intentionally accept public model usage and have provider billing/usage controls. Never commit `.env` or `.streamlit/secrets.toml`. The app does not silently substitute demo responses if AI mode fails.
+Gemini tool requests are allowlisted and argument-validated before execution. Restaurant records and reviews are retrieved from the local MCP server; the model is instructed not to invent catalog results. Expand **MCP activity** beneath an answer to see the tool and protocol status. A successful protocol call does not imply that a matching restaurant was found.
 
 ## Tests and verification
 
-- `python -m unittest discover -s tests -v`: catalog, deterministic router and trace wrapper unit tests. Router tests use a test double; these tests are not a real MCP transport check.
-- `python test.py`: real MCP transport, tool discovery, resource and demo smoke test. Requires installed dependencies.
-- `python -m unittest discover -s tests -p test_streamlit_ui.py -v` (or test discovery above): Streamlit AppTest initial render and example-button test with a mocked agent; requires Streamlit.
-- See `VERIFICATION.txt` for checks performed when packaging. Actual cloud deployment and real MCP/Watsonx operation must be tested in your environment.
+- `python -m pytest -q`: mocked provider, quota, configuration, MCP validation and Streamlit UI tests.
+- `python test.py`: local stdio MCP transport, tool discovery, resource and offline-demo smoke test. No model key is required.
+- `python -m pip check`: installed dependency consistency.
+- GitHub Actions runs tests, lint, dependency checks and the local MCP smoke test on Python 3.11.
+
+Automated tests use mocked Gemini responses. The owner supplied successful live checks for both Gemini models listed above; these results do not validate account-wide quota aggregation or a Cloud deployment. Streamlit Community Cloud is the exclusive deployment target; no other hosted platforms are supported or configured here.
+
+### Optional manual live verification
+
+`verify_live.py` is opt-in; tests exercise its request cap and retry behavior with mocks, and live API checks are never run by tests or CI. Before running it, confirm the Google project has billing disabled and is eligible for free-tier access; the script cannot inspect or change billing. It makes at most 20 API attempts, retries HTTP 500/503 at most twice with backoff, disables SDK retries and automatic continuations, and does not use grounding. The owner-reported Gemini 3.1 and 3.5 verification results are documented above. Gemma results were mixed and both remain disabled.
+
+```powershell
+.\.venv\Scripts\python.exe .\verify_live.py --confirm-free-tier-only
+```
+
+To resume the restaurant tool check only:
+
+```powershell
+.\.venv\Scripts\python.exe .\verify_live.py --confirm-free-tier-only --only gemini-3.5-flash-lite:restaurant_mcp_function_call
+```
+
+For an optional model, repeat `--only MODEL:CHECK` for `general_generation`, `contextual_follow_up`, and `restaurant_mcp_function_call`. The script reports each selected check independently and reads `GEMINI_API_KEY` from the process environment or `.env` without printing it.
 
 ## Project structure
 
+```text
+streamlit_app.py       # Streamlit entry point and custom chat interface
+agent.py               # Offline routing and Gemini/MCP orchestration entry points
+core/                  # Configuration, routing, prompt, quota and chat logic
+providers/              # Google Gen AI SDK adapter
+services/               # Allowlisted MCP tool calls and traces
+server.py               # Read-only FastMCP server
+catalog.py              # Fictional catalog tools
+tests/                  # Focused automated tests
+test.py                 # Local MCP smoke test
+verify_live.py          # Explicitly opt-in local Gemini verification
+requirements.txt        # Streamlit Cloud runtime dependencies
+requirements-dev.txt    # Runtime plus test and lint tools
+app.py                  # Legacy local-only Gradio Offline Demo
 ```
-streamlit_app.py       # Streamlit entrypoint
-agent.py               # MCP host, deterministic router, optional LLM, trace wrapper
-server.py              # FastMCP read-only server
-catalog.py             # JSON catalog tools
-data/                  # Original fictional samples
-tests/                 # Unit/UI tests
-test.py                # Actual MCP transport smoke test
-.streamlit/config.toml # Optional UI theme
-requirements.txt       # Streamlit demo dependencies
-requirements-ai.txt    # Optional model integration
-app.py                 # Retained original Gradio UI (optional)
-requirements-gradio.txt# Optional Gradio dependency set
-render.yaml            # Optional alternative hosting configuration
-```
 
-For the original Gradio UI locally, install `requirements-gradio.txt` and run `python app.py`. It is not the Streamlit Cloud entrypoint.
-
-## Scope and credits
-
-This portfolio app demonstrates MCP retrieval and tool calling, not the entire multi-module RAG pipeline. It does not deploy the capstone's vector index or other multi-agent workflows. Sample data is fictional. LLM output may contain errors. Based on the IBM RAG and Agentic AI Professional Certificate capstone learning project, with AI-assisted portfolio adaptation. Not an official IBM product.
+This portfolio project adapts concepts from an IBM RAG and Agentic AI capstone learning project. It is not an official IBM or Google product.
