@@ -3,6 +3,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from google.genai._interactions_errors import (
+    APIConnectionError as InteractionsAPIConnectionError,
+)
+from google.genai._interactions_errors import APIError as InteractionsAPIError
+from google.genai._interactions_errors import APITimeoutError
 from google.genai.errors import APIError
 
 from core.chat_service import ChatServiceError, _create_interaction, answer_with_gemini
@@ -253,6 +258,145 @@ async def test_transient_retry_is_reserved_as_a_separate_provider_attempt(monkey
     assert len(quota.reservations) == 2
 
 
+@pytest.mark.parametrize("error_kind", ["timeout", "connection", "server"])
+@pytest.mark.asyncio
+async def test_interactions_errors_retry_and_reserve_each_attempt(monkeypatch, error_kind):
+    request = SimpleNamespace()
+    if error_kind == "timeout":
+        failure = APITimeoutError(request)
+    elif error_kind == "connection":
+        failure = InteractionsAPIConnectionError(
+            message="sensitive connection details",
+            request=request,
+        )
+    else:
+        failure = InteractionsAPIError(
+            "sensitive provider details",
+            request,
+            body={"message": "sensitive provider details"},
+        )
+        failure.status_code = 503
+
+    class RetryingProvider:
+        def __init__(self):
+            self.calls = 0
+
+        def create_interaction(self, *, timeout, **request):
+            self.calls += 1
+            if self.calls == 1:
+                raise failure
+            return SimpleNamespace(
+                output_text="Recovered.",
+                usage=SimpleNamespace(total_input_tokens=5, total_output_tokens=2),
+            )
+
+    async def no_wait(_delay):
+        return None
+
+    provider = RetryingProvider()
+    quota = FakeQuota()
+    monkeypatch.setattr("core.chat_service.asyncio.sleep", no_wait)
+
+    response = await _create_interaction(
+        provider,
+        {"model": "gemini-3.1-flash-lite", "input": []},
+        settings(AI_MAX_RETRIES="1"),
+        "session-a",
+        quota,
+        time.monotonic() + 10,
+    )
+
+    assert response.output_text == "Recovered."
+    assert provider.calls == 2
+    assert len(quota.reservations) == 2
+    assert quota.usage == [("gemini-3.1-flash-lite", "reservation-1", 7)]
+
+
+def test_interactions_timeout_is_sanitized_and_a_later_turn_recovers():
+    import asyncio
+
+    from streamlit_app import handle_event, new_session
+
+    class TimeoutThenRecoveryProvider(FakeProvider):
+        def create_interaction(self, *, timeout, **request):
+            self.requests.append((timeout, request))
+            response = next(self.responses)
+            if isinstance(response, BaseException):
+                raise response
+            return response
+
+    provider = TimeoutThenRecoveryProvider([
+        APITimeoutError(SimpleNamespace()),
+        APITimeoutError(SimpleNamespace()),
+        APITimeoutError(SimpleNamespace()),
+        APITimeoutError(SimpleNamespace()),
+        SimpleNamespace(output_text="The next turn succeeded."),
+    ])
+    quota = FakeQuota()
+    test_settings = settings(AI_MAX_RETRIES="1", GEMINI_FALLBACK_MODEL="")
+
+    def runner(question, history, route, mode):
+        return asyncio.run(
+            answer_with_gemini(
+                question,
+                history,
+                route,
+                test_settings,
+                quota=quota,
+            )
+        )
+
+    with patch("core.chat_service.GoogleProvider", return_value=provider):
+        state = new_session()
+        first_id = state["active"]
+        state = handle_event(
+            state,
+            {
+                "id": "timeout-send",
+                "type": "send",
+                "question": "First question",
+                "route": "general",
+                "chat": first_id,
+            },
+            runner,
+            "gemini",
+            live_enabled=True,
+        )
+
+        failed_reply = state["chats"][0]["messages"][-1]
+        assert state["ack"] == "timeout-send"
+        assert failed_reply["failed"] is True
+        assert failed_reply["content"] == "The request timed out. Please try again."
+        assert "sensitive" not in failed_reply["content"]
+
+        state = handle_event(
+            state,
+            {
+                "id": "recovery-send",
+                "type": "send",
+                "question": "Try again",
+                "route": "general",
+                "chat": first_id,
+            },
+            runner,
+            "gemini",
+            live_enabled=True,
+        )
+
+    recovered_reply = state["chats"][0]["messages"][-1]
+    assert state["ack"] == "recovery-send"
+    assert recovered_reply["content"] == "The next turn succeeded."
+    assert not recovered_reply.get("failed", False)
+    assert [request["model"] for _, request in provider.requests] == [
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    ]
+    assert len(quota.reservations) == 5
+
+
 @pytest.mark.asyncio
 async def test_fallback_runs_after_primary_failure_before_any_interaction(monkeypatch):
     class FallbackProvider:
@@ -318,7 +462,7 @@ async def test_fallback_does_not_replay_after_mcp_tool_execution(monkeypatch):
             self.models.append(request["model"])
             if len(self.models) == 1:
                 return SimpleNamespace(steps=[call], output_text="")
-            raise APIError(503, {"message": "redacted"})
+            raise APITimeoutError(SimpleNamespace())
 
         def close(self):
             return None
@@ -332,7 +476,7 @@ async def test_fallback_does_not_replay_after_mcp_tool_execution(monkeypatch):
 
     with (
         patch("core.chat_service.GoogleProvider", return_value=provider),
-        pytest.raises(ChatServiceError, match="provider"),
+        pytest.raises(ChatServiceError, match="timed out"),
     ):
         await answer_with_gemini(
             "Tell me about Cinder & Coast",

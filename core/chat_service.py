@@ -8,7 +8,13 @@ from email.utils import parsedate_to_datetime
 from typing import Any
 from uuid import uuid4
 
-from google.genai.errors import APIError
+# Interactions API errors use a separate hierarchy from the legacy SDK errors.
+from google.genai._interactions_errors import (
+    APIConnectionError as InteractionsAPIConnectionError,
+)
+from google.genai._interactions_errors import APIError as InteractionsAPIError
+from google.genai._interactions_errors import APITimeoutError
+from google.genai.errors import APIError as GenAIAPIError
 
 from core.config import Settings
 from core.model_router import select_model
@@ -16,6 +22,8 @@ from core.prompts import DINING_SYSTEM_INSTRUCTION, GENERAL_SYSTEM_INSTRUCTION
 from core.quota import QuotaManager, estimate_tokens, quota_manager
 from providers.google_provider import GoogleProvider
 from services.mcp_service import MCPToolError, TracedMCPClient, tool_declarations
+
+_PROVIDER_API_ERRORS = (InteractionsAPIError, GenAIAPIError)
 
 
 class ChatServiceError(RuntimeError):
@@ -74,8 +82,26 @@ def _function_calls(interaction: Any) -> list[Any]:
     ]
 
 
-def _retry_delay(error: APIError, retry_number: int) -> float | None:
-    status = getattr(error, "code", None)
+def _api_status(error: Exception) -> Any:
+    status = getattr(error, "status_code", None)
+    return status if status is not None else getattr(error, "code", None)
+
+
+def _safe_api_error_message(error: Exception) -> str:
+    if isinstance(error, APITimeoutError):
+        return "The request timed out. Please try again."
+    if isinstance(error, InteractionsAPIConnectionError):
+        return "The AI service could not be reached. Please try again."
+    if _api_status(error) == 429:
+        return "The AI service is temporarily rate-limited. Please try again shortly."
+    return "The AI provider could not complete this request. Please retry later."
+
+
+def _retry_delay(error: Exception, retry_number: int) -> float | None:
+    if isinstance(error, InteractionsAPIConnectionError):
+        return min(0.5 * (2 ** retry_number), 4.0)
+
+    status = _api_status(error)
     response = getattr(error, "response", None)
     headers = getattr(response, "headers", {}) or {}
     retry_after = headers.get("Retry-After") if hasattr(headers, "get") else None
@@ -90,7 +116,7 @@ def _retry_delay(error: APIError, retry_number: int) -> float | None:
                 return max(0.0, (target - target.now(target.tzinfo)).total_seconds())
             except (TypeError, ValueError, OverflowError):
                 return None
-    if status in {500, 502, 503, 504, 529}:
+    if status in {408, 500, 502, 503, 504, 529}:
         return min(0.5 * (2 ** retry_number), 4.0)
     return None
 
@@ -123,16 +149,16 @@ async def _create_interaction(
                 ),
                 timeout=remaining + 0.5,
             )
-        except APIError as exc:
+        except _PROVIDER_API_ERRORS as exc:
             delay = _retry_delay(exc, retry_number)
             if delay is None or retry_number >= settings.ai_max_retries:
                 raise ChatServiceError(
-                    "The AI provider could not complete this request. Please retry later."
+                    _safe_api_error_message(exc)
                 ) from exc
             remaining = deadline - time.monotonic()
             if delay >= remaining:
                 raise ChatServiceError(
-                    "The AI provider is temporarily rate-limited. Please retry later."
+                    _safe_api_error_message(exc)
                 ) from exc
             await asyncio.sleep(delay)
             continue
