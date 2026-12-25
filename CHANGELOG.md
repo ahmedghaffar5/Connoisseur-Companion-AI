@@ -9,4 +9,5 @@
 - Added mocked tests, Python 3.11 CI, Streamlit Community Cloud setup documentation, and an opt-in live verifier with bounded 500/503 retries and selective reruns.
 - Kept progress indicators; token-by-token streaming is not supported by the current one-event UI flow.
 - Stabilized the responsive Streamlit chat shell, server-side password gate, conversation controls and theme switching; added UI authentication regression coverage.
+- Handled Google Interactions API timeouts, connection failures and transient statuses with bounded retries, per-attempt quota reservations and sanitized chat errors; verified failed-turn recovery and no replay after MCP execution.
 - Streamlit Community Cloud is the exclusive supported hosted target; deployment itself has not been performed.

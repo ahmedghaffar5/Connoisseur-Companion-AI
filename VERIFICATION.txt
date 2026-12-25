@@ -25,13 +25,18 @@ Local access:
   private password is added. Preserve the existing GEMINI_API_KEY value.
 
 Final automated checks:
-- PASS: `.\.venv\Scripts\python.exe -m pytest -q` — 58 passed.
-- PASS: `.\.venv\Scripts\python.exe -m pytest .\test_streamlit_ui.py -q` — 2 passed.
+- PASS: `.\.venv\Scripts\python.exe -m pytest -q` — 62 passed.
+- PASS: `.\.venv\Scripts\python.exe -m pytest .\tests\test_chat_service.py .\test_streamlit_ui.py -q` — 13 passed.
 - PASS: `.\.venv\Scripts\python.exe -m pip check` — no broken requirements.
 - PASS: `.\.venv\Scripts\ruff.exe check .` — no findings.
 - PASS: `.\.venv\Scripts\python.exe .\test.py` — MCP smoke test.
-- PASS: Python compilation for `streamlit_app.py` and `test_streamlit_ui.py`.
+- PASS: Python compilation for changed service, tests and Streamlit event handling.
 - PASS: `git diff --check`.
+
+Timeout regression coverage:
+- Google Interactions `APITimeoutError`, `APIConnectionError` and HTTP 503 errors retry within the configured bound; every attempt is quota-reserved.
+- Exhausted timeouts produce a sanitized failed assistant message, acknowledge the event to clear the loading state, and allow the next turn to succeed.
+- A timeout after an MCP call does not trigger fallback or replay the tool operation.
 
 Local browser validation (temporary test credentials; no live AI requests):
 - Incorrect password was rejected and cleared; the configured temporary password unlocked the live-AI controls.
